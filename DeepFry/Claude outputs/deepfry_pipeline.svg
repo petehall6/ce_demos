@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1192" viewBox="0 0 1000 1192">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker></defs>
+<rect width="1000" height="1192" fill="#ffffff"/>
+<text x="32" y="42" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#1f2328" text-anchor="start">DeepFry: CRISPR amplicon NGS pipeline</text>
+<text x="32" y="68" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">One command, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">bash ngs_deepfry.sh &lt;run_dir&gt; &lt;run_date&gt;</tspan>, submits the whole run to the cluster.</text>
+<text x="32" y="102" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1f2328">Orchestration <tspan font-weight="normal" font-size="13" fill="#59636e">ngs_deepfry.sh · each arrow is an LSF job dependency, so every step starts when the previous one finishes</tspan></text>
+<rect x="32" y="116" width="204" height="100" rx="8" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="44" y="140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">1 · Setup</text>
+<text x="44" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">scratch, log &amp; output dirs</text>
+<text x="44" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">setgid + default ACLs</text>
+<text x="44" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">(runs directly)</text>
+<path d="M239,166.0 H272" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="276" y="116" width="204" height="100" rx="8" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="288" y="140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">2 · Transfer</text>
+<text x="288" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">fastq.gz from seq. core</text>
+<text x="288" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">streamed via tar pipe</text>
+<text x="288" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: gz_copy · heavy_io</text>
+<path d="M483,166.0 H516" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="520" y="116" width="204" height="100" rx="8" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="532" y="140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">3 · Decompress</text>
+<text x="532" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">pigz, 4 files at a time</text>
+<text x="532" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">2 threads per file</text>
+<text x="532" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: gz_unzip · 8 cores</text>
+<path d="M727,166.0 H760" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="764" y="116" width="204" height="100" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="776" y="140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">4 · Join reads</text>
+<text x="776" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">PEAR merges each</text>
+<text x="776" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">paired-end sample</text>
+<text x="776" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: pear_* · 1 per sample</text>
+<rect x="902" y="126" width="56" height="18" rx="9" fill="#ffffff" stroke="#8c959f" stroke-width="1"/>
+<text x="930" y="139" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="middle">omitted</text>
+<rect x="32" y="256" width="204" height="100" rx="8" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="44" y="280" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">5 · Prep definitions</text>
+<text x="44" y="302" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">crispy scripts → AST parse</text>
+<text x="44" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">→ one JSON per amplicon</text>
+<text x="44" y="343" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: prep</text>
+<path d="M239,306.0 H272" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="276" y="256" width="204" height="100" rx="8" fill="#e3f3ee" stroke="#1f8a70" stroke-width="2.2"/>
+<text x="288" y="280" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">6 · Analyze</text>
+<text x="288" y="302" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">deep_fry.py, single pass</text>
+<text x="288" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">over all reads (see below)</text>
+<text x="288" y="343" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: deepfry · 4 cores</text>
+<path d="M483,306.0 H516" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="520" y="256" width="204" height="100" rx="8" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="532" y="280" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">7 · Rename</text>
+<text x="532" y="302" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">append run date to</text>
+<text x="532" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">FASTQ file names</text>
+<text x="532" y="343" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: rename_* (2 jobs)</text>
+<path d="M727,306.0 H760" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="764" y="256" width="204" height="100" rx="8" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="776" y="280" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">8 · Deliver</text>
+<text x="776" y="302" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">copy to shared drive +</text>
+<text x="776" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1f2328" text-anchor="start">analysis storage; email</text>
+<text x="776" y="343" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#59636e" text-anchor="start">job: copy_* (2 jobs)</text>
+<path d="M866.0,216 V236 H134.0 V252" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<polygon points="276,356 480,356 968,414 32,414" fill="#1f8a70" fill-opacity="0.07"/>
+<path d="M276,356 L32,414 M480,356 L968,414" stroke="#1f8a70" stroke-width="1.2" stroke-dasharray="5 4" fill="none"/>
+<rect x="32" y="414" width="936" height="466" rx="12" fill="#f1f9f6" stroke="#1f8a70" stroke-width="1.5"/>
+<text x="52" y="442" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1f2328">Inside deep_fry.py <tspan font-weight="normal" font-size="13" fill="#59636e">every read is scanned once against every amplicon</tspan></text>
+<rect x="58" y="456" width="191" height="88" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<rect x="55" y="459" width="191" height="88" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<rect x="52" y="462" width="191" height="88" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="64" y="482" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Amplicon manifests</text>
+<text x="64" y="501" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">one JSON per amplicon:</text>
+<text x="64" y="518" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">reference + 2 anchors</text>
+<text x="64" y="535" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">test sequences (WT first)</text>
+<rect x="52" y="568" width="191" height="74" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="64" y="588" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Joined FASTQs</text>
+<text x="64" y="606" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">one file per sample well</text>
+<text x="64" y="623" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">from PEAR (step 4)</text>
+<rect x="285" y="462" width="197" height="130" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="297" y="482" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">3 Aho-Corasick automatons</text>
+<rect x="297" y="494" width="173" height="20" rx="5" fill="#e3f3ee" stroke="#9fd3c4" stroke-width="1"/>
+<text x="307" y="508" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">start anchors</text>
+<rect x="297" y="520" width="173" height="20" rx="5" fill="#e3f3ee" stroke="#9fd3c4" stroke-width="1"/>
+<text x="307" y="534" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">end anchors</text>
+<rect x="297" y="546" width="173" height="20" rx="5" fill="#e3f3ee" stroke="#9fd3c4" stroke-width="1"/>
+<text x="307" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">wild-type sequences</text>
+<text x="297" y="583" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start" font-style="italic">built once for all amplicons</text>
+<rect x="518" y="462" width="197" height="180" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="530" y="482" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Thread pool</text>
+<text x="530" y="499" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">one FASTQ per task</text>
+<rect x="530" y="510" width="173" height="20" rx="5" fill="#e3f3ee" stroke="#9fd3c4" stroke-width="1"/>
+<text x="540" y="524" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="normal" fill="#1f2328" text-anchor="start">worker 1  →  S1.fastq</text>
+<rect x="530" y="536" width="173" height="20" rx="5" fill="#e3f3ee" stroke="#9fd3c4" stroke-width="1"/>
+<text x="540" y="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="normal" fill="#1f2328" text-anchor="start">worker 2  →  S2.fastq</text>
+<rect x="530" y="562" width="173" height="20" rx="5" fill="#e3f3ee" stroke="#9fd3c4" stroke-width="1"/>
+<text x="540" y="576" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="normal" fill="#1f2328" text-anchor="start">worker n  →  …</text>
+<text x="530" y="607" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">each read: 3 lookups →</text>
+<text x="530" y="624" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">matching amplicon IDs</text>
+<rect x="751" y="462" width="197" height="180" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="763" y="482" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Per-amplicon tallies</text>
+<text x="763" y="502" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">reads with both anchors</text>
+<text x="763" y="520" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">indel size of each read</text>
+<text x="763" y="538" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">count of each sequence</text>
+<text x="763" y="556" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">test-sequence hits</text>
+<text x="763" y="574" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">anchor ratio (SNP check)</text>
+<text x="763" y="607" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">merged across all FASTQs,</text>
+<text x="763" y="624" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">then reported per amplicon</text>
+<path d="M245,506 H281" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M484,527 H514" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M245,620 H514" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="380.5" y="611" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">reads streamed (5 MB buffer)</text>
+<path d="M717,552 H747" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="52" y="664" width="560" height="200" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="68" y="688" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">How one read is scored</text>
+<rect x="72" y="704" width="520" height="26" rx="4" fill="#eaeef2" stroke="#c6ccd2" stroke-width="1"/>
+<text x="82" y="722" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#59636e" text-anchor="start">read</text>
+<rect x="160" y="704" width="92" height="26" rx="4" fill="#4a7fc1" stroke="#4a7fc1" stroke-width="1"/>
+<text x="206" y="721" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">start anchor</text>
+<rect x="430" y="704" width="92" height="26" rx="4" fill="#d9822b" stroke="#d9822b" stroke-width="1"/>
+<text x="476" y="721" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">end anchor</text>
+<path d="M160,738 V750 M160,744 H430 M430,738 V750" stroke="#1f2328" stroke-width="1.3" fill="none"/>
+<text x="295" y="762" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="middle">measured distance (start → end)</text>
+<text x="72" y="792" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2328"><tspan font-weight="bold">indel size</tspan> = measured distance − reference distance</text>
+<text x="72" y="814" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">negative = deletion · positive = insertion · 0 = unedited</text>
+<text x="72" y="832" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">multiple of 3 = in-frame · otherwise out-of-frame</text>
+<text x="72" y="850" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">the region between anchors is also checked for each test sequence</text>
+<rect x="630" y="664" width="318" height="200" rx="8" fill="#ffffff" stroke="#9fd3c4" stroke-width="1.2"/>
+<text x="646" y="688" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Why one pass matters</text>
+<text x="646" y="714" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1f2328" text-anchor="start">Before: one job per amplicon</text>
+<rect x="646" y="722" width="284" height="24" rx="4" fill="#cf6b5f" stroke="#cf6b5f" stroke-width="1"/>
+<text x="788" y="739" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">M × F file scans</text>
+<text x="646" y="774" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1f2328" text-anchor="start">DeepFry: one pass</text>
+<rect x="646" y="782" width="28" height="24" rx="4" fill="#1f8a70" stroke="#1f8a70" stroke-width="1"/>
+<text x="682" y="799" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1f2328" text-anchor="start">F file scans</text>
+<text x="646" y="830" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">M amplicons, F FASTQs; bars drawn for M = 10</text>
+<text x="646" y="848" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">per-read cost stays nearly flat as M grows</text>
+<path d="M849,882 V906" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="32" y="910" width="936" height="204" rx="12" fill="#fdf8ef" stroke="#c98a2b" stroke-width="1.5"/>
+<text x="52" y="938" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1f2328">Reports <tspan font-weight="normal" font-size="13" fill="#59636e">clone_check_main_multi.py, once per amplicon</tspan></text>
+<rect x="52" y="954" width="203" height="58" rx="8" fill="#ffffff" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="64" y="977" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Filter samples</text>
+<text x="64" y="997" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">keep wells with &gt; 20 reads</text>
+<path d="M257,983 H279" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="283" y="954" width="203" height="58" rx="8" fill="#ffffff" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="295" y="977" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Read breakdown</text>
+<text x="295" y="997" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">top 8 indels, test-seq %</text>
+<path d="M488,983 H510" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="514" y="954" width="203" height="58" rx="8" fill="#ffffff" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="526" y="977" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Frame classes</text>
+<text x="526" y="997" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">0 bp, in-frame, out-of-frame</text>
+<path d="M719,983 H741" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="745" y="954" width="203" height="58" rx="8" fill="#ffffff" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="757" y="977" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Zygosity call</text>
+<text x="757" y="997" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">rule-based, from read shares</text>
+<path d="M846,1012 V1030 M153,1030 H846" stroke="#6e7781" stroke-width="1.6" fill="none"/>
+<path d="M153,1030 V1045" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="52" y="1048" width="203" height="50" rx="8" fill="#fbefd9" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="64" y="1069" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1f2328" text-anchor="start">&lt;id&gt;_&lt;date&gt;.csv</text>
+<text x="64" y="1087" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">per-sample summary table</text>
+<path d="M384,1030 V1045" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="283" y="1048" width="203" height="50" rx="8" fill="#fbefd9" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="295" y="1069" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1f2328" text-anchor="start">&lt;id&gt;_&lt;date&gt;_in_frame.xlsx</text>
+<text x="295" y="1087" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">sorted by zygosity</text>
+<path d="M615,1030 V1045" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="514" y="1048" width="203" height="50" rx="8" fill="#fbefd9" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="526" y="1069" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1f2328" text-anchor="start">results_counter &lt;id&gt;.fa</text>
+<text x="526" y="1087" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">top sequences per sample</text>
+<path d="M846,1030 V1045" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="745" y="1048" width="203" height="50" rx="8" fill="#fbefd9" stroke="#e3c48f" stroke-width="1.2"/>
+<text x="757" y="1069" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="normal" fill="#1f2328" text-anchor="start">results_counter &lt;id&gt;.txt</text>
+<text x="757" y="1087" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">readable per-sample summary</text>
+<text x="32" y="1140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#59636e" text-anchor="start">Steps 7–8 then rename these files with the run date and copy them to shared storage.</text>
+<rect x="32" y="1154" width="22" height="14" rx="3" fill="#eef4fb" stroke="#4a7fc1" stroke-width="1.2"/>
+<text x="62" y="1166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">step in ngs_deepfry.sh</text>
+<rect x="241.2" y="1154" width="22" height="14" rx="3" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="271.2" y="1166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">helper not in this repo</text>
+<rect x="457.0" y="1154" width="22" height="14" rx="3" fill="#e3f3ee" stroke="#1f8a70" stroke-width="1.2"/>
+<text x="487.0" y="1166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">deep_fry.py analysis</text>
+<rect x="653.0" y="1154" width="22" height="14" rx="3" fill="#fbefd9" stroke="#c98a2b" stroke-width="1.2"/>
+<text x="683.0" y="1166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">report output</text>
+</svg>
